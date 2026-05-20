@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Test</title>
+</head>
+<body>
+    <div id="qrcode"></div>
+    <button onclick="generateQR()">Generate QR</button>
+    
+    <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+    <script>
+        function generateQR() {
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), {
+                text: 'Test QR Code',
+                width: 200,
+                height: 200
+            });
+        }
+    </script>
+</body>
+</html>

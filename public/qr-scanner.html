@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scanner - EventHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🎓 EventHub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="events.html">Events</a></li>
+                    <li class="nav-item"><a class="nav-link" href="register.html">Register</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="qr-scanner.html">QR Scanner</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- QR Scanner Section -->
+    <section class="section" style="margin-top: 76px; min-height: 100vh;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-container text-center">
+                        <h2 class="section-title">QR Code Scanner</h2>
+
+                        
+                        <!-- Scanner Container -->
+                        <div id="qr-reader" style="width: 100%; max-width: 500px; margin: 0 auto;"></div>
+                        
+                        <!-- Result Display -->
+                        <div id="qr-result" class="mt-4" style="display: none;">
+                            <div class="alert alert-success">
+                                <h5>QR Code Detected!</h5>
+                                <p id="qr-data"></p>
+                                <button class="btn btn-custom" id="processQR">Process QR Code</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Manual Entry -->
+                        <div class="mt-4">
+                            <h5>Or Enter Code Manually</h5>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="manualCode" placeholder="Enter event code or payment ID">
+                                <button class="btn btn-custom" id="processManual">Process</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="js/qr-scanner.js"></script>
+</body>
+</html>

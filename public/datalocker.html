@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Data Locker</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1e1e2f;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #2b2b3e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        h2 {
+            text-align: center;
+            color: #6a5af9;
+            margin-bottom: 30px;
+        }
+
+        /* Password Gate Styling */
+        .password-gate {
+            text-align: center;
+            padding: 50px;
+            background: #3a3a50;
+            border-radius: 8px;
+        }
+        
+        #passwordInput {
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            margin-bottom: 15px;
+            width: 80%;
+            max-width: 300px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #authBtn {
+            padding: 12px 25px;
+            font-size: 16px;
+            background-color: #6a5af9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #authBtn:hover {
+            background-color: #8e44ad;
+        }
+
+        /* Dashboard Layout */
+        #dataDisplay {
+            display: none; 
+        }
+
+        .dashboard-grid {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Calendar Styling */
+        .calendar-card {
+            flex: 1;
+            min-width: 300px;
+            background: #3a3a50;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 5px;
+        }
+
+        .day-name { font-weight: bold; color: #6a5af9; font-size: 0.8em; }
+        .day { padding: 10px; border-radius: 5px; cursor: default; }
+        .today { background: #6a5af9; color: white; font-weight: bold; }
+
+        /* Data Display Styling */
+        .table-container {
+            flex: 2;
+            min-width: 350px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #2b2b3e;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #444;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #4a4a6b;
+        }
+
+        .data-table tr:nth-child(even) { background-color: #3a3a50; }
+
+        #clearDataBtn {
+            display: block;
+            margin: 20px 0;
+            padding: 10px 20px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Registration Data Locker</h2>
+
+        <div class="password-gate" id="passwordGate">
+            <p>Enter Password to access the dashboard:</p>
+            <input type="password" id="passwordInput" placeholder="Password">
+            <br>
+            <button id="authBtn">Unlock</button>
+        </div>
+
+        <div id="dataDisplay">
+            <div class="dashboard-grid">
+                
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <h3 id="monthDisplay">Month Year</h3>
+                    </div>
+                    <div class="calendar-days" id="calendarDays">
+                        </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>PRN</th>
+                                <th>Event</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <button id="clearDataBtn">Clear All Data</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CORRECT_PASSWORD = "netra2713";
+
+        const passwordGate = document.getElementById('passwordGate');
+        const dataDisplay = document.getElementById('dataDisplay');
+        const passwordInput = document.getElementById('passwordInput');
+        const authBtn = document.getElementById('authBtn');
+        const dataTableBody = document.querySelector('#dataTable tbody');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+
+        // CALENDAR LOGIC
+        function generateCalendar() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const today = now.getDate();
+
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            document.getElementById('monthDisplay').innerText = `${monthNames[month]} ${year}`;
+
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+
+            // Add Day Names
+            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.classList.add('day-name');
+                dayEl.innerText = day;
+                calendarDays.appendChild(dayEl);
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            // Fill blank spaces
+            for (let i = 0; i < firstDay; i++) {
+                calendarDays.appendChild(document.createElement('div'));
+            }
+
+            // Fill actual days
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.classList.add('day');
+                dayEl.innerText = i;
+                if (i === today) dayEl.classList.add('today');
+                calendarDays.appendChild(dayEl);
+            }
+        }
+
+        // DATA RENDERING
+        function renderData() {
+            dataTableBody.innerHTML = '';
+            const registeredUsers = JSON.parse(localStorage.getItem("registeredUsers")) || [];
+
+            if (registeredUsers.length === 0) {
+                dataTableBody.innerHTML = `<tr><td colspan="5" style="text-align: center;">No data found.</td></tr>`;
+                return;
+            }
+
+            registeredUsers.forEach((user, index) => {
+                const row = dataTableBody.insertRow();
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${user.name}</td>
+                    <td>${user.prn}</td>
+                    <td>${user.eventName}</td>
+                    <td>${user.time}</td>
+                `;
+            });
+        }
+
+        // AUTHENTICATION
+        authBtn.onclick = function() {
+            if (passwordInput.value === CORRECT_PASSWORD) {
+                passwordGate.style.display = 'none';
+                dataDisplay.style.display = 'block';
+                generateCalendar();
+                renderData();
+            } else {
+                alert("Incorrect Password!");
+                passwordInput.value = '';
+            }
+        };
+
+        passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') authBtn.click(); });
+
+        clearDataBtn.onclick = function() {
+            if (confirm("Delete all data? This cannot be undone.")) {
+                localStorage.removeItem("registeredUsers");
+                renderData();
+            }
+        };
+
+        window.onload = () => passwordInput.focus();
+    </script>
+</body>
+</html>

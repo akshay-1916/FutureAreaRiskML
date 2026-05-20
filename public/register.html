@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration</title>
+
+    <style>
+        /* BODY BACKGROUND - ANIMATED WAVES */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            overflow-x: hidden;
+            background: #0f1020;
+            color: #fff;
+        }
+
+        /* ANIMATED WAVES */
+        .waves {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 30%;
+            background: url('https://i.ibb.co/vh7X0WZ/waves.png');
+            background-size: cover;
+            animation: waveMove 10s infinite linear;
+            opacity: 0.7;
+            z-index: -1;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* GLASS FORM BOX */
+        .form-box {
+            max-width: 600px;
+            margin: 70px auto;
+            padding: 30px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.85);
+            color: #333;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(to right, #6a5af9, #8e44ad);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            margin-top: 5px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        option {
+             background-color: #0f1020;
+             color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="waves"></div>
+    <div class="waves" style="animation-duration: 14s; opacity: 0.5;"></div>
+    <div class="waves" style="animation-duration: 18s; opacity: 0.3;"></div>
+
+    <div class="form-box">
+        <h2>Event Registration</h2>
+
+        <input type="text" id="name" placeholder="Full Name" required>
+        <input type="text" id="rollNo" placeholder="Roll Number" required>
+
+        <select id="department">
+            <option value="">Select Department</option>
+            <option>Computer Science</option>
+            <option>Electronics</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+            <option>Electrical</option>
+            <option>IT</option>
+        </select>
+
+        <input type="text" id="prn" placeholder="PRN Number (14 digits)" maxlength="14" minlength="14" required>
+
+        <input type="tel" id="phone" placeholder="Phone Number (10 digits)" required>
+
+        <select id="eventName">
+            <option value="">Select Event</option>
+            <option>Tech Fest</option>
+            <option>Cultural Day</option>
+            <option>Hackathon</option>
+            <option>Sports</option>
+            <option>Workshop</option>
+        </select>
+
+        <button class="btn" id="saveBtn">Register</button>
+        <button class="btn btn-secondary" id="viewDataBtn">View Data</button>
+
+    </div>
+
+    <script>
+        // Get elements for easy access
+        const nameInput = document.getElementById("name");
+        const rollNoInput = document.getElementById("rollNo");
+        const departmentInput = document.getElementById("department");
+        const prnInput = document.getElementById("prn");
+        const phoneInput = document.getElementById("phone");
+        const eventNameInput = document.getElementById("eventName");
+        const saveBtn = document.getElementById("saveBtn");
+        const viewDataBtn = document.getElementById("viewDataBtn");
+
+
+        // Save Data to LocalStorage
+        saveBtn.onclick = function() {
+            const prnValue = prnInput.value.trim();
+
+            // 1. Basic Form Validation
+            if (!nameInput.value || !rollNoInput.value || departmentInput.value === "" || !prnValue || !phoneInput.value || eventNameInput.value === "") {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            if (prnValue.length !== 14 || isNaN(prnValue)) {
+                alert("PRN Number must be exactly 14 digits!");
+                return;
+            }
+
+            if (phoneInput.value.length !== 10 || isNaN(phoneInput.value)) {
+                alert("Phone Number must be exactly 10 digits!");
+                return;
+            }
+
+            // 2. Check for PRN Uniqueness
+            let all = JSON.parse(localStorage.getItem("registeredUsers")) || [];
+            const isDuplicate = all.some(user => user.prn === prnValue);
+
+            if (isDuplicate) {
+                alert("Registration failed: This PRN Number is already registered!");
+                return;
+            }
+
+            // 3. Create Data Object (EXCLUDING Roll No and Phone No)
+            const data = {
+                name: nameInput.value,
+                // rollNo: rollNoInput.value, // REMOVED for privacy
+                department: departmentInput.value,
+                prn: prnValue,
+                // phone: phoneInput.value, // REMOVED for privacy
+                eventName: eventNameInput.value,
+                time: new Date().toLocaleString()
+            };
+
+            // 4. Save to LocalStorage
+            all.push(data);
+            localStorage.setItem("registeredUsers", JSON.stringify(all));
+
+            alert("Registration Successful!");
+            
+            // Optional: Clear the form after successful registration
+            nameInput.value = "";
+            rollNoInput.value = "";
+            departmentInput.value = "";
+            prnInput.value = "";
+            phoneInput.value = "";
+            eventNameInput.value = "";
+        };
+
+        // Redirect to the datalocker page
+        viewDataBtn.onclick = function() {
+            window.location.href = "datalocker.html";
+        };
+    </script>
+
+</body>
+</html>
